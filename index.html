@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة فرز السير الذاتية — أخصائي أتمتة عمليات</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#101828; --ink-2:#475467; --ink-3:#667085;
+  --line:#e4e7ec; --line-2:#eef0f3;
+  --accent:#0d6b5f; --accent-soft:#e6f2ef;
+  --pass:#0e7c66; --pass-soft:#e7f4f0;
+  --review:#a8620a; --review-soft:#fdf2e3;
+  --fail:#a03a3a; --fail-soft:#fbeeee;
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans Arabic","Noto Naskh Arabic","Segoe UI",Tahoma,"Geeza Pro","Helvetica Neue",Arial,sans-serif;
+  font-size:14px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.num{font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; direction:ltr; unicode-bidi:isolate; display:inline-block}
+.topbar{position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1300px; margin:0 auto; padding:12px 24px; display:flex; align-items:center; gap:16px; justify-content:space-between; flex-wrap:wrap}
+.brand{display:flex; align-items:center; gap:12px; min-width:0}
+.mark{width:36px; height:36px; border-radius:10px; background:var(--accent); display:grid; place-items:center; flex:0 0 auto}
+.mark svg{display:block}
+.brand h1{font-size:15.5px; font-weight:600; margin:0; letter-spacing:-.1px}
+.brand p{margin:1px 0 0; font-size:12px; color:var(--ink-3)}
+.brand .job{color:var(--ink-2)}
+.top-actions{display:flex; align-items:center; gap:14px}
+.meta{font-size:11.5px; color:var(--ink-3); text-align:end; line-height:1.35}
+.meta b{display:block; color:var(--ink-2); font-weight:500}
+.lang{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fafbfc}
+.lang button{appearance:none; border:0; background:transparent; padding:5px 11px; font:inherit; font-size:12px; color:var(--ink-3); cursor:pointer; line-height:1.4}
+.lang button[aria-pressed="true"]{background:var(--accent); color:#fff}
+.wrap{max-width:1300px; margin:0 auto; padding:20px 24px 44px}
+.summary{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px}
+.stat{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:13px 16px; overflow:hidden}
+.stat::before{content:""; position:absolute; inset-block:0; inset-inline-start:0; width:3px; background:var(--zone,#cbd2da)}
+.stat .k{font-size:12px; color:var(--ink-3); display:flex; align-items:center; gap:6px}
+.stat .v{font-size:27px; font-weight:700; line-height:1.15; margin-top:3px; letter-spacing:-.6px}
+.stat .v small{font-size:11.5px; font-weight:500; color:var(--ink-3); margin-inline-start:7px; letter-spacing:0}
+.stat .sub{font-size:11.5px; color:var(--ink-3); margin-top:1px}
+.d-meta{display:flex; flex-wrap:wrap; gap:4px 12px; font-size:11.5px; color:var(--ink-3); margin-top:16px; border-top:1px solid var(--line-2); padding-top:11px}
+.grid{display:grid; grid-template-columns:minmax(0,1fr) 348px; gap:16px; align-items:start}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden}
+.card + .card{margin-top:16px}
+.card-h{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding:13px 18px; border-bottom:1px solid var(--line-2)}
+.card-h h2{font-size:13.5px; font-weight:600; margin:0}
+.card-h .hint{font-size:11.5px; color:var(--ink-3); text-align:end}
+.chart{padding:16px 18px 6px}
+.bars{display:flex; align-items:flex-end; gap:7px; height:168px; border-bottom:1px solid var(--line); padding-top:20px}
+.bar{flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; position:relative}
+.bar b{font-size:10.5px; font-weight:600; color:var(--ink-2); margin-bottom:5px}
+.bar i{display:block; width:100%; max-width:46px; border-radius:4px 4px 0 0; background:var(--zone); opacity:.9; min-height:2px}
+.bar.zero i{opacity:.16}
+.bar.zero b{color:#a9b1bd}
+.axis{display:flex; gap:7px; margin-top:7px}
+.axis span{flex:1; text-align:center; font-size:10.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.legend{display:flex; flex-wrap:wrap; gap:16px; padding:12px 18px 16px; border-top:1px solid var(--line-2); margin-top:14px}
+.legend div{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-2)}
+.legend i{width:9px; height:9px; border-radius:3px; display:block}
+.legend b{font-weight:600; color:var(--ink)}
+.toolbar{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 18px; border-bottom:1px solid var(--line-2); flex-wrap:wrap}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fafbfc}
+.seg button{appearance:none; border:0; background:transparent; font:inherit; font-size:12px; color:var(--ink-2); padding:5px 11px; cursor:pointer; display:flex; align-items:center; gap:6px}
+.seg button + button{border-inline-start:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:#fff; color:var(--accent); font-weight:600; box-shadow:inset 0 -2px 0 var(--accent)}
+.seg button em{font-style:normal; font-size:11px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.seg button[aria-pressed="true"] em{color:var(--accent)}
+.tcount{font-size:11.5px; color:var(--ink-3)}
+.table-scroll{overflow-x:auto}
+table{width:100%; min-width:820px; border-collapse:collapse}
+thead th{font-size:11px; font-weight:600; color:var(--ink-3); text-align:start; padding:9px 14px; background:#fafbfc; border-bottom:1px solid var(--line); white-space:nowrap}
+tbody td{padding:10px 14px; border-bottom:1px solid var(--line-2); vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.row{cursor:pointer; outline:none}
+tr.row td{position:relative; transition:background .12s}
+tr.row:hover td{background:#f8fafb}
+tr.row.sel td{background:#f2f8f6}
+tr.row.sel td:first-child::before{content:""; position:absolute; inset-block:0; inset-inline-start:0; width:3px; background:var(--accent)}
+tr.row:focus-visible td{background:#f2f8f6}
+.rank{color:var(--ink-3); font-size:12px; font-variant-numeric:tabular-nums}
+.who{display:flex; flex-direction:column; gap:1px}
+.who b{font-weight:600; font-size:13px; color:var(--ink); white-space:nowrap}
+.who span{font-size:11px; color:var(--ink-3); display:block; white-space:nowrap}
+.who span .langtag{margin-inline-end:5px; vertical-align:1px}
+.langtag{font-size:9.5px; font-weight:600; letter-spacing:.4px; padding:1px 5px; border-radius:4px; background:#eef0f3; color:var(--ink-2); text-transform:uppercase}
+.score{display:flex; align-items:center; gap:9px}
+.score b{font-size:13.5px; font-weight:700; width:26px; text-align:end; font-variant-numeric:tabular-nums}
+.sbar{width:58px; height:5px; border-radius:3px; background:#eaedf1; overflow:hidden}
+.sbar i{display:block; height:100%; border-radius:3px}
+.chips{display:flex; flex-wrap:wrap; gap:4px; max-width:300px}
+.chip{font-size:10.5px; line-height:1.5; padding:1px 7px; border-radius:20px; white-space:nowrap; border:1px solid transparent}
+.chip.ok{background:var(--pass-soft); color:var(--pass); border-color:#d5e9e3}
+.chip.miss{background:var(--fail-soft); color:var(--fail); border-color:#f1dcdc}
+.chip.more{background:#f4f5f7; color:var(--ink-3); border-color:var(--line)}
+.pill{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px; white-space:nowrap}
+.pill::before{content:""; width:6px; height:6px; border-radius:50%; background:currentColor}
+.pill.pass{background:var(--pass-soft); color:var(--pass)}
+.pill.review{background:var(--review-soft); color:var(--review)}
+.pill.fail{background:var(--fail-soft); color:var(--fail)}
+aside .card{position:sticky; top:76px}
+.detail{padding:18px}
+.d-top{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+.d-name{font-size:17px; font-weight:700; margin:0; line-height:1.35}
+.d-sub{font-size:11.5px; color:var(--ink-3); margin-top:3px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.ring{flex:0 0 auto; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; position:relative}
+.ring::after{content:""; position:absolute; inset:5px; border-radius:50%; background:#fff}
+.ring b{position:relative; z-index:1; font-size:17px; font-weight:700; font-variant-numeric:tabular-nums}
+.d-status{display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap}
+.d-status .sub{font-size:11px; color:var(--ink-3)}
+.d-sec{margin-top:16px}
+.d-sec h3{font-size:11px; font-weight:600; color:var(--ink-3); margin:0 0 7px; letter-spacing:.2px}
+.reason{font-size:13px; color:var(--ink-2); margin:0; line-height:1.75}
+.evidence{background:#fafbfc; border:1px solid var(--line-2); border-inline-start:3px solid var(--accent); border-radius:8px; padding:10px 13px; margin:0}
+.evidence p{margin:0; font-size:12.5px; color:var(--ink-2); line-height:1.8}
+.evidence p[lang="en"]{line-height:1.7}
+.evidence cite{display:block; margin-top:7px; font-style:normal; font-size:10.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+.reqs{display:flex; flex-direction:column; gap:5px}
+.req{display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-2)}
+.req i{width:15px; height:15px; border-radius:50%; display:grid; place-items:center; flex:0 0 auto; font-size:9px; font-weight:700; color:#fff; font-style:normal}
+.req.hit i{background:var(--pass)}
+.req.miss i{background:#c2c8d1}
+.req.miss{color:var(--ink-3)}
+.foot{max-width:1300px; margin:0 auto; padding:0 24px 32px; font-size:11.5px; color:var(--ink-3); display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap}
+@media (max-width:1080px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  aside .card{position:static}
+  .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .wrap{padding:16px 14px 32px}
+  .topbar-in{padding:10px 14px}
+  .summary{grid-template-columns:minmax(0,1fr)}
+  .chips{max-width:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <rect x="2" y="9" width="3.4" height="7" rx="1.1" fill="#fff" opacity=".55"/>
+          <rect x="7.3" y="5" width="3.4" height="11" rx="1.1" fill="#fff" opacity=".8"/>
+          <rect x="12.6" y="2" width="3.4" height="14" rx="1.1" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1 id="appTitle">لوحة فرز السير الذاتية</h1>
+        <p><span class="job" id="jobTitle">الوظيفة: أخصائي أتمتة عمليات</span> <span aria-hidden="true">·</span> <span id="runLabel">دفعة الفرز 2026-12</span></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="meta">
+        <b id="updatedLabel">آخر تحديث</b>
+        <span id="updatedValue">30 ديسمبر 2026 — 10:42</span>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" id="btnAr" aria-pressed="true">العربية</button>
+        <button type="button" id="btnEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary" id="summary" aria-label="ملخص الفرز"></section>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <div class="card-h">
+          <h2 id="chartTitle">توزيع الدرجات</h2>
+          <span class="hint" id="chartHint">12 سيرة ذاتية · المدى 0–100</span>
+        </div>
+        <div class="chart">
+          <div class="bars" id="bars"></div>
+          <div class="axis" id="axis"></div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-h">
+          <h2 id="tableTitle">المرشحون حسب الدرجة</h2>
+          <span class="hint" id="tableHint">اضغط على أي صف لعرض التفاصيل</span>
+        </div>
+        <div class="toolbar">
+          <div class="seg" id="filters" role="group" aria-label="تصفية"></div>
+          <span class="tcount" id="tcount"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr id="theadRow"></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="card">
+        <div class="card-h">
+          <h2 id="detailTitle">تفاصيل المرشح</h2>
+          <span class="hint" id="detailHint">لماذا اتُّخذ هذا القرار</span>
+        </div>
+        <div class="detail" id="detail"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<footer class="foot">
+  <span id="footNote">بيانات تجريبية افتراضية لأغراض العرض — الأسماء والسير الذاتية غير حقيقية.</span>
+  <span id="footNote2">ملف واحد يعمل دون إنترنت أو خادم.</span>
+</footer>
+<script id="screener-data">
+/* =====================================================================
+   بيانات لوحة الفرز — استبدل هذا الكائن ببياناتك الحقيقية.
+   كل مرشح: الاسم (ar/en)، المدينة، سنوات الخبرة، درجة 0-100،
+   المتطلبات المطابقة (matched) من قائمة REQS، سبب القرار (ar/en)،
+   والاقتباس الحرفي من السيرة (evidence) مع اسم الملف.
+   الحالة لا تُكتب يدويًا: تُحسب من الدرجة عبر العتبات في SCORING.
+   ===================================================================== */
+const JOB = {
+  ar: "أخصائي أتمتة عمليات",
+  en: "Operations Automation Specialist",
+  batch: { ar: "دفعة الفرز 2026-12", en: "Screening batch 2026-12" },
+  updated: { ar: "30 ديسمبر 2026 — 10:42", en: "30 Dec 2026 — 10:42" }
+};
+
+const SCORING = { pass: 80, review: 60 };
+
+const REQS = [
+  { k: "n8n",  ar: "n8n / Make",                 en: "n8n / Make" },
+  { k: "py",   ar: "Python",                      en: "Python" },
+  { k: "api",  ar: "واجهات API و Webhooks",       en: "REST APIs & webhooks" },
+  { k: "lang", ar: "العربية والإنجليزية",          en: "Arabic & English" },
+  { k: "crm",  ar: "أنظمة CRM",                   en: "CRM (HubSpot / Zendesk)" },
+  { k: "proc", ar: "تحليل العمليات",              en: "Process mapping" }
+];
+
+const CANDIDATES = [
+  {
+    id: "c01", name: { ar: "مريم الشرقاوي", en: "Mariam Elsharkawy" },
+    city: { ar: "القاهرة", en: "Cairo" }, years: 4, cvLang: "ar",
+    file: "Mariam_Elsharkawy_CV_AR.pdf", score: 92,
+    matched: ["n8n", "py", "api", "lang", "crm", "proc"],
+    reason: {
+      ar: "استوفت المتطلبات الستة كاملة، مع خبرة مباشرة في أتمتة عمليات التشغيل وربط n8n بأنظمة إدارة العملاء. أقوى ملف في الدفعة.",
+      en: "Meets all six requirements, with direct experience automating operations workflows and connecting n8n to a CRM. Strongest profile in the batch."
+    },
+    evidence: {
+      lang: "ar",
+      text: "أتمتت 14 عملية تشغيلية باستخدام n8n وربطتها بنظام إدارة العملاء، فانخفض زمن معالجة الطلب من 3 أيام إلى 4 ساعات."
+    }
+  },
+  {
+    id: "c02", name: { ar: "عمر خالد", en: "Omar Khaled" },
+    city: { ar: "الجيزة", en: "Giza" }, years: 5, cvLang: "en",
+    file: "Omar_Khaled_CV_EN.pdf", score: 88,
+    matched: ["n8n", "py", "api", "lang", "crm"],
+    reason: {
+      ar: "خبرة تقنية قوية في Make و Python وواجهات API، لكن السيرة لا تُظهر عملًا موثقًا على رسم العمليات وتحليلها قبل الأتمتة.",
+      en: "Strong technical depth in Make, Python and APIs, but the CV shows no documented work on mapping and analysing processes before automating them."
+    },
+    evidence: {
+      lang: "en",
+      text: "Built 20+ Make.com scenarios connecting HubSpot, Slack and a Python (FastAPI) service, handling around 12,000 runs per month."
+    }
+  },
+  {
+    id: "c03", name: { ar: "هدى منصور", en: "Huda Mansour" },
+    city: { ar: "المنصورة", en: "Mansoura" }, years: 3, cvLang: "ar",
+    file: "Huda_Mansour_CV_AR.pdf", score: 84,
+    matched: ["n8n", "py", "api", "lang", "proc"],
+    reason: {
+      ar: "خبرة جيدة في Python وواجهات API وأتمتة التقارير بالعربية والإنجليزية، دون استخدام مباشر لأي نظام CRM.",
+      en: "Good Python and API experience with bilingual reporting automation, but no hands-on use of a CRM."
+    },
+    evidence: {
+      lang: "ar",
+      text: "بنيت 9 سكربتات Python تربط نظام المخزون بلوحة متابعة يومية، وتُرسل ملخصًا تلقائيًا كل صباح."
+    }
+  },
+  {
+    id: "c04", name: { ar: "يوسف إبراهيم", en: "Youssef Ibrahim" },
+    city: { ar: "الإسكندرية", en: "Alexandria" }, years: 4, cvLang: "en",
+    file: "Youssef_Ibrahim_CV_EN.pdf", score: 79,
+    matched: ["py", "api", "lang", "proc"],
+    reason: {
+      ar: "مهندس برمجيات بخبرة قوية في Python وتكامل الأنظمة، لكنه لم يستخدم أدوات أتمتة جاهزة (n8n أو Make) ولا أنظمة CRM. يحتاج تقييمًا بشريًا لتقدير سرعة التأقلم.",
+      en: "Software engineer with strong Python and integration work, but no low-code automation tools and no CRM exposure. Needs a human call on ramp-up speed."
+    },
+    evidence: {
+      lang: "en",
+      text: "Designed internal Python services and webhook integrations for a logistics team, and owned the deployment pipeline end to end."
+    }
+  },
+  {
+    id: "c05", name: { ar: "سلمى عبد الرحمن", en: "Salma Abdelrahman" },
+    city: { ar: "القاهرة", en: "Cairo" }, years: 3, cvLang: "ar",
+    file: "Salma_Abdelrahman_CV_AR.pdf", score: 76,
+    matched: ["n8n", "api", "lang", "crm", "proc"],
+    reason: {
+      ar: "أتمتة عملية جيدة عبر n8n وربط الأنظمة، لكن لا يوجد أي أثر لـ Python في السيرة، وهو مطلب أساسي في الوصف الوظيفي.",
+      en: "Solid n8n and integration work, but Python does not appear anywhere in the CV, and the role lists it as core."
+    },
+    evidence: {
+      lang: "ar",
+      text: "أنشأت 30 سيناريو أتمتة على n8n بين نماذج الطلبات والبريد و Google Sheets، ودرّبت الفريق على استخدامها."
+    }
+  },
+  {
+    id: "c06", name: { ar: "نور السيد", en: "Nour El-Sayed" },
+    city: { ar: "طنطا", en: "Tanta" }, years: 2, cvLang: "en",
+    file: "Nour_ElSayed_CV_EN.pdf", score: 71,
+    matched: ["n8n", "lang", "proc", "crm"],
+    reason: {
+      ar: "خبرة قصيرة في الأتمتة عبر Make مع لغة عربية وإنجليزية ممتازة، لكن دون عمل على واجهات API.",
+      en: "Short but relevant Make experience with excellent Arabic and English, though no API work."
+    },
+    evidence: {
+      lang: "en",
+      text: "Automated weekly reporting and lead follow-up in Make.com for a small marketing agency, cutting report prep from a day to under an hour."
+    }
+  },
+  {
+    id: "c07", name: { ar: "أحمد فتحي", en: "Ahmed Fathy" },
+    city: { ar: "المنصورة", en: "Mansoura" }, years: 3, cvLang: "ar",
+    file: "Ahmed_Fathy_CV_AR.pdf", score: 64,
+    matched: ["n8n", "lang", "api"],
+    reason: {
+      ar: "خلفية دعم فني وأتمتة بسيطة للمهام المتكررة. يستوفي ثلاثة من ستة متطلبات فقط، والقرار يحتاج مراجعة بشرية قبل الاستبعاد.",
+      en: "Support background with light task automation. Meets three of six requirements; the decision needs a human review before rejection."
+    },
+    evidence: {
+      lang: "ar",
+      text: "أتمتت ردود الدعم المتكررة عبر سيناريو بسيط، وقلّلت زمن الرد الأول بنسبة 40%."
+    }
+  },
+  {
+    id: "c08", name: { ar: "فريدة حسن", en: "Farida Hassan" },
+    city: { ar: "القاهرة", en: "Cairo" }, years: 1, cvLang: "en",
+    file: "Farida_Hassan_CV_EN.pdf", score: 58,
+    matched: ["py", "api", "lang"],
+    reason: {
+      ar: "مبتدئة نسبيًا: تعرف Python وواجهات API من مشاريع دراسية، لكن دون خبرة عملية في الأتمتة أو بيئة عمل.",
+      en: "Early-career: Python and API exposure from coursework, but no production automation or workplace experience."
+    },
+    evidence: {
+      lang: "en",
+      text: "Final-year project: a Python script that pulled data from three public APIs and produced a weekly summary sheet."
+    }
+  },
+  {
+    id: "c09", name: { ar: "كريم السيد", en: "Karim ElSayed" },
+    city: { ar: "الإسكندرية", en: "Alexandria" }, years: 6, cvLang: "ar",
+    file: "Karim_ElSayed_CV_AR.pdf", score: 52,
+    matched: ["lang", "crm", "proc"],
+    reason: {
+      ar: "خبرة طويلة في المبيعات وإدارة العملاء، ويفهم العمليات جيدًا، لكن بلا مهارات تقنية أو أدوات أتمتة.",
+      en: "Long sales and account-management experience with good process understanding, but no technical or automation skills."
+    },
+    evidence: {
+      lang: "ar",
+      text: "أدرت ملف 120 عميلًا على نظام CRM وأعددت تقارير المتابعة الشهرية للفريق."
+    }
+  },
+  {
+    id: "c10", name: { ar: "دينا مصطفى", en: "Dina Mostafa" },
+    city: { ar: "القاهرة", en: "Cairo" }, years: 4, cvLang: "en",
+    file: "Dina_Mostafa_CV_EN.pdf", score: 45,
+    matched: ["lang", "crm"],
+    reason: {
+      ar: "خبرة تسويق ومحتوى مع استخدام CRM، لكن دون أي عمل تقني أو أتمتة عمليات.",
+      en: "Marketing and content background with CRM use, but no technical work or process automation."
+    },
+    evidence: {
+      lang: "en",
+      text: "Managed HubSpot campaigns and segmented contact lists for a regional retail brand across four markets."
+    }
+  },
+  {
+    id: "c11", name: { ar: "محمود عبد الله", en: "Mahmoud Abdullah" },
+    city: { ar: "أسيوط", en: "Asyut" }, years: 7, cvLang: "ar",
+    file: "Mahmoud_Abdullah_CV_AR.pdf", score: 38,
+    matched: ["lang", "crm"],
+    reason: {
+      ar: "خدمة عملاء وإدخال بيانات. يطابق متطلبَي اللغة و CRM فقط، ولا يطابق جوهر الوظيفة.",
+      en: "Customer service and data entry. Matches only the language and CRM requirements, not the core of the role."
+    },
+    evidence: {
+      lang: "ar",
+      text: "عملت على تحديث بيانات العملاء في النظام ومعالجة 60 طلبًا يوميًا."
+    }
+  },
+  {
+    id: "c12", name: { ar: "رنا عادل", en: "Rana Adel" },
+    city: { ar: "الزقازيق", en: "Zagazig" }, years: 0, cvLang: "en",
+    file: "Rana_Adel_CV_EN.pdf", score: 22,
+    matched: ["lang"],
+    reason: {
+      ar: "طلب تدريب (internship) لا وظيفة. لا يستوفي أي متطلب تقني، ويُنصح بالاحتفاظ به لقائمة التدريب.",
+      en: "Applying for an internship rather than the role. Meets no technical requirement; worth keeping for the internship list."
+    },
+    evidence: {
+      lang: "en",
+      text: "Seeking a six-month internship to learn workflow automation; currently learning JavaScript and Make."
+    }
+  }
+];
+
+const I18N = {
+  ar: {
+    dir: "rtl", lang: "ar",
+    appTitle: "لوحة فرز السير الذاتية",
+    jobTitle: "الوظيفة: ",
+    updatedLabel: "آخر تحديث",
+    total: "إجمالي المتقدمين", totalHint: "من الدفعة الحالية",
+    pass: "قائمة مختصرة", passHint: "درجة 80 فأعلى",
+    review: "تحتاج مراجعة بشرية", reviewHint: "درجة 60 إلى 79",
+    fail: "مستبعد", failHint: "أقل من 60",
+    chartTitle: "توزيع الدرجات",
+    chartHint: "سيرة ذاتية · المدى 0–100",
+    legendFail: "مستبعد", legendReview: "مراجعة", legendPass: "قائمة قصيرة",
+    tableTitle: "المرشحون حسب الدرجة",
+    tableHint: "اضغط على أي صف لعرض التفاصيل",
+    thRank: "#", thName: "المرشح", thScore: "الدرجة",
+    thMatched: "المتطلبات المطابقة", thMissing: "الناقصة", thDecision: "القرار",
+    fAll: "الكل", fPass: "قائمة قصيرة", fReview: "مراجعة", fFail: "مستبعد",
+    showing: "عرض {n} من {t}",
+    years: "سنوات خبرة", yearsOne: "سنة خبرة", yearsZero: "خريج جديد",
+    detailTitle: "تفاصيل المرشح",
+    detailHint: "لماذا اتُّخذ هذا القرار",
+    reasonLabel: "سبب القرار",
+    evidenceLabel: "الدليل من السيرة الذاتية",
+    evidenceSource: "المصدر",
+    reqsLabel: "المتطلبات الستة",
+    matchedShort: "المطابقة",
+    hit: "مطابق", miss: "ناقص",
+    scoreOf: "الدرجة",
+    passL: "قائمة قصيرة", reviewL: "مراجعة بشرية", failL: "مستبعد",
+    footNote: "بيانات تجريبية افتراضية لأغراض العرض — الأسماء والسير الذاتية غير حقيقية.",
+    footNote2: "ملف واحد يعمل دون إنترنت أو خادم.",
+    metaThr: "العتبات: قائمة قصيرة 80+ · مراجعة 60–79 · مستبعد أقل من 60"
+  },
+  en: {
+    dir: "ltr", lang: "en",
+    appTitle: "CV Screening Dashboard",
+    jobTitle: "Role: ",
+    updatedLabel: "Last updated",
+    total: "Total candidates", totalHint: "in this batch",
+    pass: "Shortlisted", passHint: "score 80+",
+    review: "Needs human review", reviewHint: "score 60–79",
+    fail: "Rejected", failHint: "below 60",
+    chartTitle: "Score distribution",
+    chartHint: "CVs · range 0–100",
+    legendFail: "Rejected", legendReview: "Review", legendPass: "Shortlisted",
+    tableTitle: "Candidates by score",
+    tableHint: "Select a row to see the detail",
+    thRank: "#", thName: "Candidate", thScore: "Score",
+    thMatched: "Matched requirements", thMissing: "Missing", thDecision: "Decision",
+    fAll: "All", fPass: "Shortlisted", fReview: "Review", fFail: "Rejected",
+    showing: "Showing {n} of {t}",
+    years: "years exp.", yearsOne: "year exp.", yearsZero: "New graduate",
+    detailTitle: "Candidate detail",
+    detailHint: "Why this decision was made",
+    reasonLabel: "Reason for the decision",
+    evidenceLabel: "Evidence from the CV",
+    evidenceSource: "Source",
+    reqsLabel: "The six requirements",
+    matchedShort: "matched",
+    hit: "met", miss: "missing",
+    scoreOf: "Score",
+    passL: "Shortlisted", reviewL: "Human review", failL: "Rejected",
+    footNote: "Fictional sample data for demonstration — names and CVs are not real.",
+    footNote2: "One file, no server, works offline.",
+    metaThr: "Thresholds: shortlist 80+ · review 60–79 · reject below 60"
+  }
+};
+</script>
+<script>
+(function () {
+  "use strict";
+
+  var state = { lang: "ar", filter: "all", selected: CANDIDATES[0].id };
+  if (location.hash === "#en" || location.search.indexOf("lang=en") !== -1) state.lang = "en";
+
+  function T() { return I18N[state.lang]; }
+  function t(key) { return T()[key]; }
+  function L(obj) { return obj[state.lang]; }
+
+  function statusOf(score) {
+    if (score >= SCORING.pass) return "pass";
+    if (score >= SCORING.review) return "review";
+    return "fail";
+  }
+  function statusLabel(s) {
+    return s === "pass" ? t("passL") : s === "review" ? t("reviewL") : t("failL");
+  }
+  var SHORT = {
+    n8n:  { ar: "n8n/Make", en: "n8n/Make" },
+    py:   { ar: "Python", en: "Python" },
+    api:  { ar: "API/Webhooks", en: "API/webhooks" },
+    lang: { ar: "AR/EN", en: "AR/EN" },
+    crm:  { ar: "CRM", en: "CRM" },
+    proc: { ar: "تحليل العمليات", en: "Process mapping" }
+  };
+  function shortLabel(k) { var s = SHORT[k]; return s ? s[state.lang] : reqLabel(k); }
+  function reqLabel(k) {
+    for (var i = 0; i < REQS.length; i++) if (REQS[i].k === k) return L(REQS[i]);
+    return k;
+  }
+  function missingOf(c) {
+    var out = [];
+    REQS.forEach(function (r) { if (c.matched.indexOf(r.k) === -1) out.push(r.k); });
+    return out;
+  }
+  function yearsLabel(y) {
+    if (y === 0) return t("yearsZero");
+    if (y === 1) return "1 " + t("yearsOne");
+    return y + " " + t("years");
+  }
+  function sorted() {
+    return CANDIDATES.slice().sort(function (a, b) { return b.score - a.score; });
+  }
+  function counts() {
+    var c = { all: CANDIDATES.length, pass: 0, review: 0, fail: 0 };
+    CANDIDATES.forEach(function (x) { c[statusOf(x.score)]++; });
+    return c;
+  }
+  function pct(n, d) { return d ? Math.round((n / d) * 100) : 0; }
+
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html !== undefined) n.innerHTML = html;
+    return n;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  var ICON_HIT = '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M1.6 5.2 3.9 7.5 8.4 2.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_MISS = '<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2.6 2.6 7.4 7.4M7.4 2.6 2.6 7.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  /* ---------------- header ---------------- */
+  function renderHeader() {
+    document.getElementById("appTitle").textContent = t("appTitle");
+    document.getElementById("jobTitle").textContent = t("jobTitle") + L(JOB);
+    document.getElementById("runLabel").textContent = L(JOB.batch);
+    document.getElementById("updatedLabel").textContent = t("updatedLabel");
+    document.getElementById("updatedValue").textContent = L(JOB.updated);
+    document.getElementById("btnAr").setAttribute("aria-pressed", String(state.lang === "ar"));
+    document.getElementById("btnEn").setAttribute("aria-pressed", String(state.lang === "en"));
+    document.title = t("appTitle") + " — " + L(JOB);
+    document.documentElement.lang = T().lang;
+    document.documentElement.dir = T().dir;
+  }
+
+  /* ---------------- summary ---------------- */
+  function renderSummary() {
+    var c = counts();
+    var cards = [
+      { k: "total", v: c.all, zone: "var(--ink-3)", sub: t("totalHint") },
+      { k: "pass", v: c.pass, zone: "var(--pass)", sub: t("passHint") },
+      { k: "review", v: c.review, zone: "var(--review)", sub: t("reviewHint") },
+      { k: "fail", v: c.fail, zone: "var(--fail)", sub: t("failHint") }
+    ];
+    var host = document.getElementById("summary");
+    host.innerHTML = "";
+    cards.forEach(function (card) {
+      var d = el("div", "stat");
+      d.style.setProperty("--zone", card.zone);
+      d.innerHTML =
+        '<div class="k">' + esc(t(card.k)) + '</div>' +
+        '<div class="v"><span class="num">' + card.v + '</span>' +
+        (card.k === "total" ? "" : '<small>' + pct(card.v, c.all) + '%</small>') +
+        '</div>' +
+        '<div class="sub">' + esc(card.sub) + '</div>';
+      host.appendChild(d);
+    });
+  }
+
+  /* ---------------- chart ---------------- */
+  function renderChart() {
+    var buckets = [];
+    for (var lo = 0; lo <= 90; lo += 10) buckets.push({ lo: lo, hi: lo === 90 ? 100 : lo + 9, n: 0 });
+    CANDIDATES.forEach(function (c) {
+      var idx = Math.min(9, Math.floor(c.score / 10));
+      buckets[idx].n++;
+    });
+    var max = Math.max.apply(null, buckets.map(function (b) { return b.n; })) || 1;
+
+    var bars = document.getElementById("bars");
+    var axis = document.getElementById("axis");
+    bars.innerHTML = "";
+    axis.innerHTML = "";
+
+    buckets.forEach(function (b) {
+      var zone = b.hi < SCORING.review ? "var(--fail)" : b.lo < SCORING.pass ? "var(--review)" : "var(--pass)";
+      var h = b.n === 0 ? 0 : Math.max(6, Math.round((b.n / max) * 100));
+      var bar = el("div", "bar" + (b.n === 0 ? " zero" : ""));
+      bar.title = b.lo + "–" + b.hi + ": " + b.n;
+      bar.innerHTML = '<b class="num">' + b.n + '</b><i style="height:' + h + '%;--zone:' + zone + '"></i>';
+      bars.appendChild(bar);
+
+      var lab = el("span", "", '<span class="num">' + b.lo + "–" + b.hi + '</span>');
+      axis.appendChild(lab);
+    });
+
+    document.getElementById("chartTitle").textContent = t("chartTitle");
+    document.getElementById("chartHint").textContent = CANDIDATES.length + " " + t("chartHint");
+
+    var c = counts();
+    var legend = document.getElementById("legend");
+    legend.innerHTML =
+      '<div><i style="background:var(--fail)"></i>' + esc(t("legendFail")) + ' <b class="num">' + c.fail + '</b></div>' +
+      '<div><i style="background:var(--review)"></i>' + esc(t("legendReview")) + ' <b class="num">' + c.review + '</b></div>' +
+      '<div><i style="background:var(--pass)"></i>' + esc(t("legendPass")) + ' <b class="num">' + c.pass + '</b></div>' +
+      '<div style="margin-inline-start:auto;color:var(--ink-3)">' + esc(t("metaThr")) + '</div>';
+  }
+
+  /* ---------------- table ---------------- */
+  function chipsHtml(keys, kind, limit) {
+    if (!keys.length) return '<span style="font-size:11.5px;color:var(--ink-3)">—</span>';
+    var out = keys.slice(0, limit).map(function (k) {
+      return '<span class="chip ' + kind + '">' + esc(shortLabel(k)) + '</span>';
+    });
+    if (keys.length > limit) out.push('<span class="chip more">+' + (keys.length - limit) + '</span>');
+    return out.join("");
+  }
+
+  function renderTable() {
+    var rows = sorted();
+    var c = counts();
+
+    document.getElementById("tableTitle").textContent = t("tableTitle");
+    document.getElementById("tableHint").textContent = t("tableHint");
+    document.getElementById("theadRow").innerHTML =
+      '<th style="width:38px">' + esc(t("thRank")) + '</th>' +
+      "<th>" + esc(t("thName")) + "</th>" +
+      '<th style="width:120px">' + esc(t("thScore")) + "</th>" +
+      "<th>" + esc(t("thMatched")) + "</th>" +
+      "<th>" + esc(t("thMissing")) + "</th>" +
+      '<th style="width:132px">' + esc(t("thDecision")) + "</th>";
+
+    var filters = [
+      { k: "all", label: t("fAll"), n: c.all },
+      { k: "pass", label: t("fPass"), n: c.pass },
+      { k: "review", label: t("fReview"), n: c.review },
+      { k: "fail", label: t("fFail"), n: c.fail }
+    ];
+    var fhost = document.getElementById("filters");
+    fhost.innerHTML = "";
+    filters.forEach(function (f) {
+      var b = el("button", "", esc(f.label) + ' <em class="num">' + f.n + "</em>");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(state.filter === f.k));
+      b.addEventListener("click", function () { state.filter = f.k; renderTable(); });
+      fhost.appendChild(b);
+    });
+
+    var shown = rows.filter(function (x) {
+      return state.filter === "all" || statusOf(x.score) === state.filter;
+    });
+    document.getElementById("tcount").textContent =
+      t("showing").replace("{n}", shown.length).replace("{t}", rows.length);
+
+    var tb = document.getElementById("tbody");
+    tb.innerHTML = "";
+    shown.forEach(function (cand, i) {
+      var st = statusOf(cand.score);
+      var rank = rows.indexOf(cand) + 1;
+      var miss = missingOf(cand);
+      var tr = el("tr", "row" + (cand.id === state.selected ? " sel" : ""));
+      tr.tabIndex = 0;
+      tr.setAttribute("data-id", cand.id);
+      tr.setAttribute("aria-selected", String(cand.id === state.selected));
+      tr.innerHTML =
+        '<td class="rank num">' + rank + "</td>" +
+        '<td><div class="who"><b>' + esc(L(cand.name)) + "</b>" +
+        '<span><em class="langtag">' + cand.cvLang.toUpperCase() + "</em>" + esc(L(cand.city)) + " · " + yearsLabel(cand.years) + "</span></div></td>" +
+        '<td><div class="score"><b class="num">' + cand.score + "</b>" +
+        '<div class="sbar"><i style="width:' + cand.score + "%;background:var(--" + st + ')"></i></div></div></td>' +
+        "<td><div class=\"chips\">" + chipsHtml(cand.matched, "ok", 2) + "</div></td>" +
+        "<td><div class=\"chips\">" + chipsHtml(miss, "miss", 2) + "</div></td>" +
+        '<td><span class="pill ' + st + '">' + esc(statusLabel(st)) + "</span></td>";
+
+      function pick() { state.selected = cand.id; renderTable(); renderDetail(); }
+      tr.addEventListener("click", pick);
+      tr.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  /* ---------------- detail ---------------- */
+  function renderDetail() {
+    var cand = CANDIDATES.filter(function (x) { return x.id === state.selected; })[0] || CANDIDATES[0];
+    var st = statusOf(cand.score);
+    var miss = missingOf(cand);
+
+    document.getElementById("detailTitle").textContent = t("detailTitle");
+    document.getElementById("detailHint").textContent = t("detailHint");
+
+    var reqRows = REQS.map(function (r) {
+      var hit = cand.matched.indexOf(r.k) !== -1;
+      return '<div class="req ' + (hit ? "hit" : "miss") + '"><i>' + (hit ? ICON_HIT : ICON_MISS) + "</i>" +
+        esc(L(r)) + "</div>";
+    }).join("");
+
+    var evLang = cand.evidence.lang;
+    var quote = cand.evidence.text;
+    var tail = "";
+    if (evLang === "ar" && /\.\s*$/.test(quote)) { quote = quote.replace(/\.\s*$/, ""); tail = "."; }
+    var open = evLang === "ar" ? "«" : "\u201C";
+    var close = evLang === "ar" ? "»" : "\u201D";
+
+    var host = document.getElementById("detail");
+    host.innerHTML =
+      '<div class="d-top">' +
+        "<div>" +
+          '<h2 class="d-name">' + esc(L(cand.name)) + "</h2>" +
+          '<div class="d-sub"><em class="langtag">' + cand.cvLang.toUpperCase() + "</em>" +
+            "<span>" + esc(L(cand.city)) + "</span><span>·</span><span>" + yearsLabel(cand.years) + "</span></div>" +
+        "</div>" +
+        '<div class="ring" style="background:conic-gradient(var(--' + st + ') ' + cand.score + '%, #eaedf1 0)">' +
+          '<b class="num">' + cand.score + "</b>" +
+        "</div>" +
+      "</div>" +
+      '<div class="d-status"><span class="pill ' + st + '">' + esc(statusLabel(st)) + "</span>" +
+        '<span class="sub">' + esc(t("scoreOf")) + ' <span class="num">' + cand.score + " / 100</span> · " +
+        esc(t("matchedShort")) + ' <span class="num">' + cand.matched.length + "/" + REQS.length + "</span></span></div>" +
+      '<div class="d-sec"><h3>' + esc(t("reasonLabel")) + "</h3>" +
+        '<p class="reason">' + esc(L(cand.reason)) + "</p></div>" +
+      '<div class="d-sec"><h3>' + esc(t("evidenceLabel")) + "</h3>" +
+        '<blockquote class="evidence"><p lang="' + evLang + '" dir="' + (evLang === "ar" ? "rtl" : "ltr") + '">' +
+        open + esc(quote) + close + tail + "</p>" +
+        "<cite>" + esc(t("evidenceSource")) + ': <bdi>' + esc(cand.file) + "</bdi></cite></blockquote></div>" +
+      '<div class="d-sec"><h3>' + esc(t("reqsLabel")) + "</h3><div class=\"reqs\">" + reqRows + "</div></div>" +
+      '<div class="d-meta"><span>' + esc(t("hit")) + ' <span class="num">' + cand.matched.length + "</span></span>" +
+        "<span>" + esc(t("miss")) + ' <span class="num">' + miss.length + "</span></span></div>";
+  }
+
+  /* ---------------- footer + lang ---------------- */
+  function renderFooter() {
+    document.getElementById("footNote").textContent = t("footNote");
+    document.getElementById("footNote2").textContent = t("footNote2");
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderSummary();
+    renderChart();
+    renderTable();
+    renderDetail();
+    renderFooter();
+  }
+
+  document.getElementById("btnAr").addEventListener("click", function () {
+    state.lang = "ar"; renderAll();
+  });
+  document.getElementById("btnEn").addEventListener("click", function () {
+    state.lang = "en"; renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
